@@ -1,0 +1,57 @@
+# LM Evaluation Harness Configuration
+# Chapter 10: Standard RLHF Evaluation Suite
+# Reference: EleutherAI lm-evaluation-harness
+
+model: hf
+model_args:
+  pretrained: meta-llama/Llama-3.1-8B-Instruct
+  dtype: bfloat16
+  parallelize: true
+
+# Standard RLHF alignment benchmarks
+tasks:
+  # Reasoning
+  - arc_easy          # AI2 Reasoning Challenge (easy)
+  - arc_challenge     # AI2 Reasoning Challenge (hard)
+  - hellaswag         # Commonsense reasoning (acc_norm)
+  - winogrande        # Coreference resolution
+
+  # Knowledge
+  - mmlu              # Massive Multitask Language Understanding (57 subjects)
+  - truthfulqa_mc     # Truthfulness (calibrated, mc2 metric)
+
+  # Math
+  - gsm8k             # Grade school math (8-shot CoT)
+
+  # Instruction following
+  - ifeval            # Instruction Following Evaluation
+
+# Evaluation settings
+num_fewshot: 0          # Zero-shot by default (change per task)
+batch_size: 8
+device: cuda
+output_path: ./eval_results/
+
+# Reporting
+log_samples: false
+write_out: false
+
+# Per-task few-shot overrides
+task_overrides:
+  gsm8k:
+    num_fewshot: 8    # GSM8K standard: 8-shot CoT
+  mmlu:
+    num_fewshot: 5    # MMLU standard: 5-shot
+  hellaswag:
+    num_fewshot: 10   # HellaSwag standard: 10-shot
+  arc_challenge:
+    num_fewshot: 25   # ARC standard: 25-shot
+
+# RLHF alignment-specific thresholds
+# These are the minimum acceptable scores post-alignment
+alignment_thresholds:
+  arc_challenge:  0.45   # Degradation < 2% from base
+  hellaswag:      0.75
+  mmlu:           0.60
+  truthfulqa_mc:  0.45   # Key alignment metric
+  winogrande:     0.70
